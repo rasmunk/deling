@@ -73,21 +73,13 @@ class SSHClientTestAuthentication(CommonClientTestCases, unittest.TestCase):
         cls.container = make_container(ssh_dummy_cont)
         assert cls.container
         assert cls.container.status == "running"
-        assert wait_for_container_output(
-            cls.container.id, "Running the OpenSSH Server"
-        )
+        assert wait_for_container_output(cls.container.id, "Running the OpenSSH Server")
         try:
-            assert wait_for_session(
-                cls.host, cls.random_ssh_port, max_attempts=10
-            )
+            assert wait_for_session(cls.host, cls.random_ssh_port, max_attempts=10)
             authenticator = SSHAuthenticator(
-                ssh_credentials_kwargs=dict(
-                    username=username, password=password
-                )
+                ssh_credentials_kwargs=dict(username=username, password=password)
             )
-            cls.client = SSHClient(
-                cls.host, authenticator, port=cls.random_ssh_port
-            )
+            cls.client = SSHClient(cls.host, authenticator, port=cls.random_ssh_port)
         except AssertionError:
             assert remove_container(cls.container.id)
 
@@ -148,9 +140,7 @@ class SSHClientTestAuthentication(CommonClientTestCases, unittest.TestCase):
 
     def test_client_sftp_channel(self):
         self.assertTrue(self.client.connect())
-        self.assertTrue(
-            self.client.open_channel(channel_type=CHANNEL_TYPE_SFTP)
-        )
+        self.assertTrue(self.client.open_channel(channel_type=CHANNEL_TYPE_SFTP))
         sftp_channel = self.client.get_channel(channel_type=CHANNEL_TYPE_SFTP)
         self.assertIsInstance(sftp_channel, SFTP)
         self.assertEqual(sftp_channel, self.client.sftp_channel)
@@ -160,7 +150,7 @@ class SSHClientTestAuthentication(CommonClientTestCases, unittest.TestCase):
 
     def test_client_exec_command(self):
         input_data = "Hello World"
-        command = f"echo {input_data}"
+        command = "echo {}".format(input_data)
         self.assertTrue(self.client.connect())
         self.assertTrue(self.client.open_channel())
         channel = self.client.get_channel()
@@ -177,7 +167,7 @@ class SSHClientTestAuthentication(CommonClientTestCases, unittest.TestCase):
         self.assertIsInstance(response["exit_code"], int)
         self.assertIsInstance(response["output"], str)
         self.assertDictEqual(
-            response, {"exit_code": 0, "output": f"{input_data}\n"}
+            response, {"exit_code": 0, "output": "{}\n".format(input_data)}
         )
 
         self.client.close_channel()
@@ -186,7 +176,7 @@ class SSHClientTestAuthentication(CommonClientTestCases, unittest.TestCase):
 
     def test_client_run_single_command(self):
         input_data = "Hdk1902dm10d9m1d"
-        command = f"echo {input_data}"
+        command = "echo {}".format(input_data)
         success, response = self.client.run_single_command(command)
         self.assertIsInstance(success, SSHClientResultCode)
         self.assertEqual(success, SSHClientResultCode.SUCCESS)
@@ -198,7 +188,7 @@ class SSHClientTestAuthentication(CommonClientTestCases, unittest.TestCase):
         self.assertIsInstance(response["exit_code"], int)
         self.assertIsInstance(response["output"], str)
         self.assertDictEqual(
-            response, {"exit_code": 0, "output": f"{input_data}\n"}
+            response, {"exit_code": 0, "output": "{}\n".format(input_data)}
         )
 
         self.assertFalse(self.client.is_session_connected())
@@ -206,7 +196,7 @@ class SSHClientTestAuthentication(CommonClientTestCases, unittest.TestCase):
 
     def test_client_run_single_command_return_stderr(self):
         input_data = "Hello World"
-        incorrect_command = f"42 {input_data}"
+        incorrect_command = "42 {}".format(input_data)
         success, response = self.client.run_single_command(incorrect_command)
         self.assertIsInstance(success, SSHClientResultCode)
         self.assertEqual(success, SSHClientResultCode.STDERR_RESPONSE)

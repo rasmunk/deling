@@ -197,7 +197,9 @@ class SSHClient:
                 return (
                     SSHClientResultCode.CHANNEL_OPEN_ERROR,
                     {
-                        "output": f"Failed to open a channel to execute the command: {command}",
+                        "output": "Failed to open a channel to execute the command: {}".format(
+                            command
+                        ),
                     },
                 )
             channel = self.get_channel()
@@ -207,7 +209,9 @@ class SSHClient:
             # An unkown error occurred
             return_dict["channel_error_code"] = channel_return_code
             return_dict["output"] = (
-                f"An unknown error code was returned from executing the command: {command}"
+                "An unknown error code was returned from executing the command: {}".format(
+                    command
+                )
             )
             return (SSHClientResultCode.CHANNEL_EXECUTE_ERROR, return_dict)
 
@@ -216,7 +220,7 @@ class SSHClient:
         return_dict = {"exit_code": exit_code}
         if not stderr_success:
             return_dict["output"] = (
-                f"Failed to read the channel stderr of the command: {command}",
+                "Failed to read the channel stderr of the command: {}".format(command),
             )
             return (SSHClientResultCode.CHANNEL_READ_ERROR, return_dict)
 
@@ -227,7 +231,7 @@ class SSHClient:
         stdout_success, stdout_response = read_channel_response_stdout(channel)
         if not stdout_success:
             return_dict["output"] = (
-                f"Failed to read the channel stdout of the command: {command}",
+                "Failed to read the channel stdout of the command: {}".format(command),
             )
             return (SSHClientResultCode.CHANNEL_READ_ERROR, return_dict)
 
@@ -240,7 +244,9 @@ class SSHClient:
                 return (
                     SSHClientResultCode.CONNECTION_ERROR,
                     {
-                        "output": f"Failed to run command: {command}, not connected to: {self.host}:{self.port}",
+                        "output": "Failed to run command: {}, not connected to: {}:{}".format(
+                            command, self.host, self.port
+                        ),
                     },
                 )
 
@@ -248,7 +254,9 @@ class SSHClient:
                 return (
                     SSHClientResultCode.CHANNEL_OPEN_ERROR,
                     {
-                        "output": f"Failed to run command: {command}, no open channel available",
+                        "output": "Failed to run command: {}, no open channel available".format(
+                            command
+                        ),
                     },
                 )
 
@@ -257,7 +265,9 @@ class SSHClient:
         return (
             SSHClientResultCode.UNKNOWN_ERROR,
             {
-                "output": f"Failed to run command: {command}, unknown error happend during the connection phase",
+                "output": "Failed to run command: {}, unknown error happend during the connection phase".format(
+                    command
+                ),
             },
         )
 
@@ -268,7 +278,9 @@ class SSHClient:
                 return (
                     SSHClientResultCode.CONNECTION_ERROR,
                     {
-                        "output": f"Failed to run commands: {commands}, not connected to: {self.host}:{self.port}"
+                        "output": "Failed to run commands: {}, not connected to: {}:{}".format(
+                            commands, self.host, self.port
+                        )
                     },
                 )
             for command in commands:
@@ -277,15 +289,15 @@ class SSHClient:
                         (
                             SSHClientResultCode.CHANNEL_OPEN_ERROR,
                             {
-                                "output": f"Failed to run command: {command}, could not open a channel"
+                                "output": "Failed to run command: {}, could not open a channel".format(
+                                    command
+                                )
                             },
                         )
                     )
                 else:
                     channel = _client.get_channel()
-                    responses.append(
-                        _client.exec_command(command, channel=channel)
-                    )
+                    responses.append(_client.exec_command(command, channel=channel))
                     _client.close_channel()
         return responses
 

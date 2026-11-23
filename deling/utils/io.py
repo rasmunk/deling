@@ -27,9 +27,7 @@ def makedirs(path, **kwargs) -> tuple[bool, str | None]:
         os.makedirs(path, **kwargs)
         return True, None
     except Exception as err:
-        return False, "failed to create directory path: {} - {}".format(
-            path, err
-        )
+        return False, "failed to create directory path: {} - {}".format(path, err)
 
 
 def acquire_lock(path, mode=fcntl.LOCK_EX):
@@ -39,9 +37,7 @@ def acquire_lock(path, mode=fcntl.LOCK_EX):
             return True, lock
         except OSError as ioerr:
             return_msg = "failed to acquire lock: {} - {}".format(path, ioerr)
-    return_msg = (
-        "failed to acquire lock: {} - an unknown error occurred".format(path)
-    )
+    return_msg = "failed to acquire lock: {} - an unknown error occurred".format(path)
     return False, return_msg
 
 
@@ -54,9 +50,7 @@ def release_lock(lock, close=True):
     except Exception as err:
         return (
             False,
-            "failed to close file during lock release: {} - {}".format(
-                lock, err
-            ),
+            "failed to close file during lock release: {} - {}".format(lock, err),
         )
 
 
@@ -159,7 +153,7 @@ def parse_yaml(fh_or_data) -> [bool, dict | str]:
         parsed_yaml = yaml.safe_load(fh_or_data)
         return True, parsed_yaml
     except (yaml.reader.ReaderError, yaml.parser.ParserError) as err:
-        return False, f"parsing yaml failed - err: {err}"
+        return False, "parsing yaml failed - err: {}".format(err)
     return False, "unkown error occured while parsing a yaml filehandle or data"
 
 
@@ -176,9 +170,9 @@ def dump_yaml(path, data, opener=None) -> [bool, str | None]:
     except Exception as err:
         return (
             False,
-            f"an error occurred while dumping yaml: {path} - err: {err}",
+            "an error occurred while dumping yaml: {} - err: {}".format(path, err),
         )
-    return False, f"unknown error occurred while dumping yaml: {path}"
+    return False, "unknown error occurred while dumping yaml: {}".format(path)
 
 
 def load_yaml(path, opener=None):
@@ -188,7 +182,7 @@ def load_yaml(path, opener=None):
         with opener(path, "r") as fh:
             return parse_yaml(fh)
     except OSError as err:
-        return False, f"failed to load yaml path: {path} - err: {err}"
+        return False, "failed to load yaml path: {} - err: {}".format(path, err)
     return False, "unknown error occured while loading a yaml file"
 
 

@@ -44,7 +44,7 @@ class AuthenticationTestCases:
     def test_username_password_authentication(self):
         datastore = SFTPStore(
             host=self.host,
-            port=f"{self.random_ssh_port}",
+            port="{}".format(self.random_ssh_port),
             authenticator=SSHAuthenticator(
                 ssh_credentials_kwargs=dict(
                     username=self.ssh_credentials.username,
@@ -59,7 +59,7 @@ class AuthenticationTestCases:
     def test_ed25519_file_key_authentication(self):
         datastore = SFTPStore(
             host=self.host,
-            port=f"{self.random_ssh_port}",
+            port="{}".format(self.random_ssh_port),
             authenticator=SSHAuthenticator(
                 ssh_credentials_kwargs=dict(
                     username=self.ssh_credentials.username,
@@ -76,7 +76,7 @@ class AuthenticationTestCases:
     def test_ed25519_key_memory_authentication(self):
         datastore = SFTPStore(
             host=self.host,
-            port=f"{self.random_ssh_port}",
+            port="{}".format(self.random_ssh_port),
             authenticator=SSHAuthenticator(
                 ssh_credentials_kwargs=dict(
                     username=self.ssh_credentials.username,
@@ -115,14 +115,14 @@ class SFTPStoreTestAuthentication(AuthenticationTestCases, unittest.TestCase):
 
         # Create an ssh key pair for testing
         key_type = "ed25519"
-        key_name = f"id_{key_type}_{cls.seed}"
+        key_name = "id_{}_{}".format(key_type, cls.seed)
 
         cls.ssh_store = SSHCredentialsStore(path=cls.test_ssh_dir)
         cls.ssh_credentials = SSHCredentials(
             username="mountuser",
             password="Passw0rd!",
             private_key_file=key_name,
-            public_key_file=f"{key_name}.pub",
+            public_key_file="{}.pub".format(key_name),
         )
         assert cls.ssh_credentials is not None
         assert gen_ssh_key_pair(
@@ -137,9 +137,7 @@ class SFTPStoreTestAuthentication(AuthenticationTestCases, unittest.TestCase):
 
         # Create an authorized key file that can be mounted inside the
         # dummy mount container.
-        cls.authorized_key_file = os.path.join(
-            cls.test_ssh_dir, "authorized_keys"
-        )
+        cls.authorized_key_file = os.path.join(cls.test_ssh_dir, "authorized_keys")
         assert write(cls.authorized_key_file, cls.ssh_credentials.public_key)
         assert chmod(cls.authorized_key_file, 0o600)
 
@@ -152,14 +150,14 @@ class SFTPStoreTestAuthentication(AuthenticationTestCases, unittest.TestCase):
             "image": IMAGE,
             "detach": True,
             "ports": {22: cls.random_ssh_port},
-            "volumes": [f"{public_key_file_path}:/authorized-keys/{key_name}"],
+            "volumes": [
+                "{}:/authorized-keys/{}".format(public_key_file_path, key_name)
+            ],
         }
         cls.container = make_container(ssh_dummy_cont)
         assert cls.container
         assert cls.container.status == "running"
-        assert wait_for_container_output(
-            cls.container.id, "Running the OpenSSH Server"
-        )
+        assert wait_for_container_output(cls.container.id, "Running the OpenSSH Server")
         assert wait_for_session(cls.host, cls.random_ssh_port, max_attempts=10)
 
     @classmethod

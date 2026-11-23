@@ -54,16 +54,12 @@ class SFTPStoreTest(CommonDataStoreTests, unittest.TestCase):
         cls.container = make_container(ssh_dummy_cont)
         assert cls.container
         assert cls.container.status == "running"
-        assert wait_for_container_output(
-            cls.container.id, "Running the OpenSSH Server"
-        )
+        assert wait_for_container_output(cls.container.id, "Running the OpenSSH Server")
         try:
-            assert wait_for_session(
-                cls.host, cls.random_ssh_port, max_attempts=10
-            )
+            assert wait_for_session(cls.host, cls.random_ssh_port, max_attempts=10)
             cls.share = SFTPStore(
                 host=cls.host,
-                port=f"{cls.random_ssh_port}",
+                port="{}".format(cls.random_ssh_port),
                 authenticator=SSHAuthenticator(
                     ssh_credentials_kwargs=dict(
                         username="mountuser", password="Passw0rd!"
@@ -126,9 +122,7 @@ class SFTPStoreTest(CommonDataStoreTests, unittest.TestCase):
         self.assertEqual(stat.S_IMODE(new_stats.permissions), new_permissions)
 
 
-class SFTPStoreFileHandleTest(
-    CommonDataStoreFileHandleTests, unittest.TestCase
-):
+class SFTPStoreFileHandleTest(CommonDataStoreFileHandleTests, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         # Start dummy mount container where the public key is an
@@ -145,16 +139,12 @@ class SFTPStoreFileHandleTest(
         cls.container = make_container(ssh_dummy_cont)
         assert cls.container
         assert cls.container.status == "running"
-        assert wait_for_container_output(
-            cls.container.id, "Running the OpenSSH Server"
-        )
+        assert wait_for_container_output(cls.container.id, "Running the OpenSSH Server")
         try:
-            assert wait_for_session(
-                cls.host, cls.random_ssh_port, max_attempts=10
-            )
+            assert wait_for_session(cls.host, cls.random_ssh_port, max_attempts=10)
             cls.share = SFTPStore(
                 host=cls.host,
-                port=f"{cls.random_ssh_port}",
+                port="{}".format(cls.random_ssh_port),
                 authenticator=SSHAuthenticator(
                     ssh_credentials_kwargs=dict(
                         username="mountuser", password="Passw0rd!"
@@ -190,6 +180,4 @@ class SFTPStoreFileHandleTest(
             self.assertTrue(_file.fsetstat(file_stat))
 
             new_file_stat = _file.fstat()
-            self.assertEqual(
-                stat.S_IMODE(new_file_stat.permissions), new_permissions
-            )
+            self.assertEqual(stat.S_IMODE(new_file_stat.permissions), new_permissions)

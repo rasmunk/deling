@@ -90,7 +90,7 @@ class SFTPFileHandle(FileHandle):
             if result == 0:
                 return True
         except Exception as e:
-            print(f"feststat failed with error: {e}")
+            print("feststat failed with error: {}".format(e))
         return False
 
     def fstat(self):

@@ -27,9 +27,7 @@ from utils import gen_random_file
 
 
 @pytest.mark.erda
-class ERDASFTPShareFileHandleTest(
-    CommonDataStoreFileHandleTests, unittest.TestCase
-):
+class ERDASFTPShareFileHandleTest(CommonDataStoreFileHandleTests, unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         username = None
@@ -41,11 +39,13 @@ class ERDASFTPShareFileHandleTest(
             sharelinks_file_path = os.path.join("res", "sharelinks.txt")
             if not exists(sharelinks_file_path):
                 raise Exception(
-                    f"Neither the 'ERDA_TEST_SHARE' environment variable has been set, nor is the {sharelinks_file_path} file present in the res directory that can be used for ERDA authentication"
+                    "Neither the 'ERDA_TEST_SHARE' environment variable has been set, nor is the {} file present in the res directory that can be used for ERDA authentication".format(
+                        sharelinks_file_path
+                    )
                 )
             sharelinks_content = load(sharelinks_file_path, readlines=True)
             if not sharelinks_content:
-                raise Exception(f"No content found in {sharelinks_file_path}")
+                raise Exception("No content found in {}".format(sharelinks_file_path))
             sharelinks = dict(
                 (tuple(line.rstrip().split("=") for line in sharelinks_content))
             )
@@ -78,11 +78,13 @@ class ERDASFTPShareTest(CommonDataStoreTests, unittest.TestCase):
             sharelinks_file_path = os.path.join("res", "sharelinks.txt")
             if not exists(sharelinks_file_path):
                 raise Exception(
-                    f"Neither the 'ERDA_TEST_SHARE' environment variable has been set, nor is the {sharelinks_file_path} file present in the res directory that can be used for ERDA authentication"
+                    "Neither the 'ERDA_TEST_SHARE' environment variable has been set, nor is the {} file present in the res directory that can be used for ERDA authentication".format(
+                        sharelinks_file_path
+                    )
                 )
             sharelinks_content = load(sharelinks_file_path, readlines=True)
             if not sharelinks_content:
-                raise Exception(f"No content found in {sharelinks_file_path}")
+                raise Exception("No content found in {}".format(sharelinks_file_path))
             sharelinks = dict(
                 (tuple(line.rstrip().split("=") for line in sharelinks_content))
             )

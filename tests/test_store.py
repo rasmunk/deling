@@ -48,13 +48,9 @@ class SFTPStoreLifeTimeTests(unittest.TestCase):
         cls.container = make_container(ssh_dummy_cont)
         assert cls.container
         assert cls.container.status == "running"
-        assert wait_for_container_output(
-            cls.container.id, "Running the OpenSSH Server"
-        )
+        assert wait_for_container_output(cls.container.id, "Running the OpenSSH Server")
         try:
-            assert wait_for_session(
-                cls.host, cls.random_ssh_port, max_attempts=10
-            )
+            assert wait_for_session(cls.host, cls.random_ssh_port, max_attempts=10)
         except AssertionError:
             assert remove_container(cls.container.id)
 
@@ -67,11 +63,9 @@ class SFTPStoreLifeTimeTests(unittest.TestCase):
     def test_store(self):
         datastore = SFTPStore(
             host=SFTPStoreLifeTimeTests.host,
-            port=f"{SFTPStoreLifeTimeTests.random_ssh_port}",
+            port="{}".format(SFTPStoreLifeTimeTests.random_ssh_port),
             authenticator=SSHAuthenticator(
-                ssh_credentials_kwargs=dict(
-                    username="mountuser", password="Passw0rd!"
-                )
+                ssh_credentials_kwargs=dict(username="mountuser", password="Passw0rd!")
             ),
         )
         self.assertIsNotNone(datastore)
@@ -82,11 +76,9 @@ class SFTPStoreLifeTimeTests(unittest.TestCase):
     def test_with_store(self):
         with SFTPStore(
             host=SFTPStoreLifeTimeTests.host,
-            port=f"{SFTPStoreLifeTimeTests.random_ssh_port}",
+            port="{}".format(SFTPStoreLifeTimeTests.random_ssh_port),
             authenticator=SSHAuthenticator(
-                ssh_credentials_kwargs=dict(
-                    username="mountuser", password="Passw0rd!"
-                )
+                ssh_credentials_kwargs=dict(username="mountuser", password="Passw0rd!")
             ),
         ) as _share:
             self.assertIsNotNone(_share)
@@ -99,11 +91,9 @@ class SFTPStoreLifeTimeTests(unittest.TestCase):
     def test_with_store_state(self):
         with SFTPStore(
             host=SFTPStoreLifeTimeTests.host,
-            port=f"{SFTPStoreLifeTimeTests.random_ssh_port}",
+            port="{}".format(SFTPStoreLifeTimeTests.random_ssh_port),
             authenticator=SSHAuthenticator(
-                ssh_credentials_kwargs=dict(
-                    username="mountuser", password="Passw0rd!"
-                )
+                ssh_credentials_kwargs=dict(username="mountuser", password="Passw0rd!")
             ),
         ) as _share:
             self.assertIsNotNone(_share)

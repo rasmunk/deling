@@ -68,7 +68,7 @@ class SSHKnownHost:
         self.key = key
 
     def __str__(self):
-        return f"{self.host} {self.key_type} {self.key}"
+        return "{} {} {}".format(self.host, self.key_type, self.key)
 
 
 class SSHAuthenticator:
@@ -142,9 +142,7 @@ class SSHAuthenticator:
 
         # https://www.ibm.com/docs/en/zos/2.4.0?topic=daemon-ssh-known-hosts-file-format
         if str(port) != "22":
-            known_hostname = bytes(
-                "[{}]:{}".format(host, port), encoding="utf-8"
-            )
+            known_hostname = bytes("[{}]:{}".format(host, port), encoding="utf-8")
         else:
             known_hostname = bytes(host, encoding="utf-8")
 
@@ -174,9 +172,7 @@ class SSHAuthenticator:
         if not ssh_known_host:
             raise ValueError("Failed to get known host")
 
-        known_host_file_path = join(
-            os.path.expanduser("~"), ".ssh", "known_hosts"
-        )
+        known_host_file_path = join(os.path.expanduser("~"), ".ssh", "known_hosts")
         # Ensure that the directory exists
         known_host_dir = os.path.dirname(known_host_file_path)
         if not exists(known_host_dir):
@@ -209,9 +205,7 @@ class SSHAuthenticator:
                         "Failed to change the permissions of the known hosts file"
                     )
 
-        if str(ssh_known_host) not in self.get_known_hosts(
-            known_host_file_path
-        ):
+        if str(ssh_known_host) not in self.get_known_hosts(known_host_file_path):
             if self.add_to_known_hosts(known_host_file_path, ssh_known_host):
                 self._is_prepared = True
             else:
@@ -251,9 +245,7 @@ class SSHAuthenticator:
                 )
             except Exception as err:
                 print(
-                    "Failed to authenticate with private key in-memory: {}".format(
-                        err
-                    )
+                    "Failed to authenticate with private key in-memory: {}".format(err)
                 )
                 return False
         elif self.credentials.private_key_file:
@@ -261,7 +253,9 @@ class SSHAuthenticator:
                 self.credentials, check_public_key_file=True
             ):
                 raise RuntimeError(
-                    f"Failed to find the credentials in: {self.credentials_store.path}, required for ssh key file authentication"
+                    "Failed to find the credentials in: {}, required for ssh key file authentication".format(
+                        self.credentials_store.path
+                    )
                 )
 
             try:
@@ -278,11 +272,7 @@ class SSHAuthenticator:
                     ),
                 )
             except Exception as err:
-                print(
-                    "Failed to authenticate with private key file: {}".format(
-                        err
-                    )
-                )
+                print("Failed to authenticate with private key file at: {}".format(err))
                 return False
         elif self.credentials.password and passphrase:
             try:
@@ -307,10 +297,8 @@ class SSHAuthenticator:
     def add_to_authorized(self, path=None):
         if not path:
             path = join(os.path.expanduser("~"), ".ssh", "authorized_keys")
-        authorized_str = "{public_key}\n".format(
-            public_key=self.credentials.public_key
-        )
-        lock_path = f"{path}_lock"
+        authorized_str = "{}\n".format(self.credentials.public_key)
+        lock_path = "{}_lock".format(path)
         try:
             authorized_lock = acquire_lock(lock_path)
             if write(path, authorized_str, mode="a"):
@@ -330,7 +318,7 @@ class SSHAuthenticator:
     def remove_from_authorized(self, path=None):
         if not path:
             path = join(os.path.expanduser("~"), ".ssh", "authorized_keys")
-        lock_path = f"{path}_lock"
+        lock_path = "{}_lock".format(path)
         try:
             authorized_lock = acquire_lock(lock_path)
             if not remove_content_from_file(path, self.credentials.public_key):
@@ -342,8 +330,8 @@ class SSHAuthenticator:
         return True
 
     def add_to_known_hosts(self, path, ssh_known_host):
-        lock_path = f"{path}_lock"
-        known_host_str = f"{ssh_known_host}"
+        lock_path = "{}_lock".format(path)
+        known_host_str = "{}".format(ssh_known_host)
         try:
             known_hosts_lock = acquire_lock(lock_path)
             if write(path, known_host_str, mode="+a"):
@@ -536,9 +524,7 @@ class SSHCredentials:
         return True, "SSH credentials is valid"
 
     @classmethod
-    def from_dict(
-        cls, ssh_credentials_dict: dict[str, str | None]
-    ) -> "SSHCredentials":
+    def from_dict(cls, ssh_credentials_dict: dict[str, str | None]) -> "SSHCredentials":
         return cls(**ssh_credentials_dict)
 
 
