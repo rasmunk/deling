@@ -272,7 +272,19 @@ class SSHAuthenticator:
                     ),
                 )
             except Exception as err:
-                print("Failed to authenticate with private key file at: {}".format(err))
+                print(
+                    "Failed to authenticate with private key file: {} and public key file: {}, err: {}".format(
+                        join(
+                            self.credentials_store.path,
+                            self.credentials.private_key_file,
+                        ),
+                        join(
+                            self.credentials_store.path,
+                            self.credentials.public_key_file,
+                        ),
+                        err,
+                    )
+                )
                 return False
         elif self.credentials.password and passphrase:
             try:
